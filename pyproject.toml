@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "f1-predict-ai"
+version = "0.1.0"
+description = "F1 PredictAI - Predict ranking for the next F1 GP"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = []
+
+[project.scripts]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/f1_predict"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+# [tool.ruff]
+# [tool.mypy]
