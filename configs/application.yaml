@@ -1,0 +1,5 @@
+env: "dev"
+debug: false
+log_level: "INFO"
+timezone: "Europe/Paris"
+data_dir: "data"

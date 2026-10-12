@@ -1,0 +1,6 @@
+champion_model: "xgboost"
+feature_version: "v1"
+dataset_version: "v1"
+random_state: 42
+test_seasons: [2023, 2024]
+walk_forward_splits: 3

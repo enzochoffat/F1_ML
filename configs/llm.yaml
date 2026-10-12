@@ -1,0 +1,5 @@
+provider: mistral
+model: "mistral-7b-instruct-v0.1"
+temperature: 0.2
+max_tokens: 2000
+enabled: false

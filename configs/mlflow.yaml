@@ -1,0 +1,7 @@
+tracking_uri: "http://localhost:5000"
+registry_uri: null
+experiment_training: "f1_prediction_training"
+experiment_backtesting: "f1_prediction_backtesting"
+experiment_inference: "f1_prediction_inference"
+registry_model_name: "f1-race-predictor"
+champion_alias: "champion"

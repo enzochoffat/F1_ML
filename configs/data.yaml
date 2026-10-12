@@ -1,0 +1,9 @@
+raw_dir: "data/raw"
+processed_dir: "data/processed"
+features_dir: "data/features"
+predictions_dir: "data/predictions"
+cache_dir: ".cache/fastf1"
+season: 2024
+fastf1_cache_enabled: true
+openf1_base_url: "https://api.openf1.org/v1"
+weather_provider: "open-meteo"

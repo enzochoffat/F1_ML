@@ -8,7 +8,12 @@ version = "0.1.0"
 description = "F1 PredictAI - Predict ranking for the next F1 GP"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
-dependencies = []
+dependencies = [
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "pyyaml>=6.0",
+    "structlog>=24.4",
+]
 
 [project.scripts]
 
@@ -18,6 +23,27 @@ packages = ["src/f1_predict"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "-v --tb=short"
 
-# [tool.ruff]
-# [tool.mypy]
+[project.optional-dependencies]
+dev = ["ruff>=0.8", "mypy>=1.11", "pytest>=8.3", "pre-commit>=3.7"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W", "N", "C4", "SIM"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.11"
+files = "src/f1_predict"
+show_error_codes = true
+warn_return_any = true
+warn_unused_configs = true
+warn_unreachable = true
+ignore_missing_imports = true
