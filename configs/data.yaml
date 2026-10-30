@@ -3,7 +3,67 @@ processed_dir: "data/processed"
 features_dir: "data/features"
 predictions_dir: "data/predictions"
 cache_dir: ".cache/fastf1"
-season: 2024
+season: 2026
 fastf1_cache_enabled: true
+telemetry_downsample_hz: 1.0
 openf1_base_url: "https://api.openf1.org/v1"
+openf1_timeout_seconds: 30.0
+openf1_max_retries: 3
+openf1_retry_backoff_seconds: 1.0
+openf1_retry_backoff_max_seconds: 30.0
+openf1_rate_limit_rps: 2.5
+openf1_rate_limit_rpm: 25
+openf1_max_records: 200000
+openf1_store_enabled: true
+openf1_cache_max_age_hours: 24.0
+openf1_live_enabled: false
 weather_provider: "open-meteo"
+
+validation:
+  enabled: true
+  missing_values_strategy: "REPORT_ONLY"
+  critical_fields:
+    laps: ["driver_number", "lap_number", "lap_duration", "duration_sector_1", "duration_sector_2", "duration_sector_3"]
+    session_result: ["driver_number", "position", "dnf"]
+    weather: ["air_temperature", "track_temperature", "humidity"]
+    position: ["driver_number", "position"]
+    intervals: ["driver_number", "interval", "gap_to_leader"]
+    stints: ["driver_number", "stint_number", "compound"]
+    pit: ["driver_number", "lap_number", "pit_duration"]
+  missing_value_thresholds:
+    laps: 0.05
+    session_result: 0.0
+    weather: 0.5
+    position: 0.05
+    intervals: 0.05
+    stints: 0.1
+    pit: 0.1
+  temporal:
+    max_lap_time_seconds: 300.0
+    min_lap_time_seconds: 40.0
+    max_sector_time_seconds: 120.0
+    min_sector_time_seconds: 10.0
+  session_order:
+    - "Practice 1"
+    - "Practice 2"
+    - "Practice 3"
+    - "Sprint Qualifying"
+    - "Sprint Shootout"
+    - "Sprint"
+    - "Qualifying"
+    - "Race"
+
+dataset:
+  version: "v1"
+  processed_dir: "data/processed"
+  partition_by: ["season", "round"]
+  primary_key: ["season", "round", "driver_code"]
+  target:
+    primary: "finishing_position"
+    secondary: ["dnf", "dns", "dsq", "podium", "top5", "winner"]
+  temporal:
+    prediction_timestamp_field: "prediction_timestamp"
+    cutoff_buffer_minutes: 5
+  missing_strategy:
+    weekend_features: "null_with_available_flag"
+    weather_features: "null"

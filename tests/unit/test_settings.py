@@ -6,10 +6,11 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
 from f1_predict.__main__ import main
 from f1_predict.config import Settings, get_settings, reload_settings, reset_logging
+from f1_predict.config.settings import DataSettings
 
 
 @pytest.fixture(autouse=True)
@@ -118,8 +119,70 @@ def test_get_settings_cache_et_reload() -> None:
     assert get_settings() is third
 
 
+def test_openf1_defaults(tmp_path: Path) -> None:
+    """DATA-004 : valeurs initiales du bloc openf1 (mode dégradé, tier gratuit)."""
+    settings = Settings.from_yaml(tmp_path)
+
+    d = settings.data
+    assert d.openf1_base_url == "https://api.openf1.org/v1"
+    assert d.openf1_timeout_seconds == 30.0
+    assert d.openf1_max_retries == 3
+    assert d.openf1_retry_backoff_seconds == 1.0
+    assert d.openf1_retry_backoff_max_seconds == 30.0
+    assert d.openf1_rate_limit_rps == 2.5
+    assert d.openf1_rate_limit_rpm == 25
+    assert d.openf1_max_records == 200_000
+    assert d.openf1_store_enabled is True
+    assert d.openf1_cache_max_age_hours == 24.0
+    assert d.openf1_live_enabled is False
+    assert d.openf1_live_token is None
+
+
+def test_openf1_env_override(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """DATA-004 : ENV gagne sur YAML, token jamais en clair dans repr/dump."""
+    (tmp_path / "data.yaml").write_text(
+        "openf1_max_retries: 5\nopenf1_live_token: from-yaml\n", encoding="utf-8"
+    )
+    monkeypatch.setenv("F1_DATA__OPENF1_MAX_RETRIES", "1")
+    monkeypatch.setenv("F1_DATA__OPENF1_TIMEOUT_SECONDS", "7")
+    monkeypatch.setenv("F1_DATA__OPENF1_LIVE_ENABLED", "true")
+    monkeypatch.setenv("F1_DATA__OPENF1_LIVE_TOKEN", "sk-openf1-live-42")
+
+    settings = Settings.from_yaml(tmp_path)
+
+    assert settings.data.openf1_max_retries == 1
+    assert settings.data.openf1_timeout_seconds == 7.0
+    assert settings.data.openf1_live_enabled is True
+    token = settings.data.openf1_live_token
+    assert token is not None
+    assert token.get_secret_value() == "sk-openf1-live-42"
+    assert "sk-openf1-live-42" not in repr(settings.data)
+    assert "sk-openf1-live-42" not in str(settings.model_dump())
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("openf1_timeout_seconds", 0.5),
+        ("openf1_timeout_seconds", 121.0),
+        ("openf1_max_retries", -1),
+        ("openf1_max_retries", 11),
+        ("openf1_rate_limit_rps", 0.01),
+        ("openf1_rate_limit_rps", 11.0),
+        ("openf1_rate_limit_rpm", 0),
+        ("openf1_rate_limit_rpm", 61),
+        ("openf1_max_records", 0),
+        ("openf1_cache_max_age_hours", -1.0),
+    ],
+)
+def test_openf1_bornes_rejectees(field: str, value: float | int) -> None:
+    """DATA-004 : les capes pydantic refusent les valeurs absurdes."""
+    with pytest.raises(ValidationError):
+        DataSettings(**{field: value})
+
+
 def test_main_log_startup_json(tmp_path: Path, capfd: pytest.CaptureFixture[str]) -> None:
-    """Nouveau contrat ARCH-004 : main() logue 'startup' en JSON au niveau configuré."""
+    """Nouveau contrat ARCH-004 : main() logue 'startup' en JSON au niveau configure."""
     config_dir = tmp_path / "configs"
     config_dir.mkdir()
     (config_dir / "application.yaml").write_text(
@@ -129,9 +192,18 @@ def test_main_log_startup_json(tmp_path: Path, capfd: pytest.CaptureFixture[str]
     main()
 
     out_lines = [line for line in capfd.readouterr().out.splitlines() if line.strip()]
-    entry = json.loads(out_lines[-1])
-    assert entry["event"] == "startup"
-    assert entry["env"] == "test"
-    assert entry["log_level"] == "DEBUG"
-    assert entry["level"] == "info"
+    startup_log = None
+    for line in out_lines:
+        try:
+            entry = json.loads(line)
+            if entry.get("event") == "startup":
+                startup_log = entry
+                break
+        except json.JSONDecodeError:
+            continue
+    assert startup_log is not None, "startup log not found"
+    assert startup_log["event"] == "startup"
+    assert startup_log["env"] == "test"
+    assert startup_log["log_level"] == "DEBUG"
+    assert startup_log["level"] == "info"
     assert (tmp_path / "data" / "logs" / "f1_predict.log").exists()

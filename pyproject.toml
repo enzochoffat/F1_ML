@@ -13,9 +13,16 @@ dependencies = [
     "pydantic-settings>=2.3",
     "pyyaml>=6.0",
     "structlog>=24.4",
+    "fastf1>=3.3",
+    "pandas>=2.0",
+    "requests>=2.32",
+    "pyarrow>=16.0",
 ]
 
 [project.scripts]
+f1-predict = "f1_predict.cli:main"
+f1-build-dataset = "f1_predict.cli.commands:main_build_dataset"
+f1-predict-next = "f1_predict.cli.commands:main_predict_next_race"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/f1_predict"]
@@ -24,6 +31,9 @@ packages = ["src/f1_predict"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-v --tb=short"
+markers = [
+    "integration: tests that hit the real OpenF1 API (run with F1_ENABLE_OPENF1_LIVE=1)",
+]
 
 [project.optional-dependencies]
 dev = ["ruff>=0.8", "mypy>=1.11", "pytest>=8.3", "pre-commit>=3.7"]

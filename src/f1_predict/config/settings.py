@@ -39,10 +39,80 @@ class DataSettings(BaseModel, frozen=True):
     features_dir: Path = Path("data/features")
     predictions_dir: Path = Path("data/predictions")
     cache_dir: Path = Path(".cache/fastf1")
-    season: int = 2024
+    season: int = 2026
     fastf1_cache_enabled: bool = True
+    telemetry_downsample_hz: float = Field(default=1.0, ge=0.1, le=100.0)
     openf1_base_url: str = "https://api.openf1.org/v1"
+    openf1_timeout_seconds: float = Field(default=30.0, ge=1.0, le=120.0)
+    openf1_max_retries: int = Field(default=3, ge=0, le=10)
+    openf1_retry_backoff_seconds: float = Field(default=1.0, ge=0.0)
+    openf1_retry_backoff_max_seconds: float = Field(default=30.0, ge=0.0)
+    openf1_rate_limit_rps: float = Field(default=2.5, ge=0.1, le=10.0)
+    openf1_rate_limit_rpm: int = Field(default=25, ge=1, le=60)
+    openf1_max_records: int = Field(default=200_000, ge=1)
+    openf1_store_enabled: bool = True
+    openf1_cache_max_age_hours: float | None = Field(default=24.0, ge=0.0)
+    openf1_live_enabled: bool = False
+    openf1_live_token: SecretStr | None = None
     weather_provider: Literal["open-meteo", "none"] = "open-meteo"
+    # DATA-006: Raw Data Repository
+    raw_store_enabled: bool = True
+    raw_cache_max_age_hours: float | None = Field(default=24.0, ge=0.0)
+    raw_parquet_compression: Literal["zstd", "snappy", "gzip", "none"] = "zstd"
+    # DATA-007: Data Validation
+    validation_enabled: bool = True
+    validation_missing_values_strategy: Literal[
+        "REPORT_ONLY", "FAIL_FAST", "IMPUTE_SESSION", "DROP_SESSION"
+    ] = "REPORT_ONLY"
+    validation_critical_fields: dict[str, list[str]] = Field(
+        default_factory=lambda: {
+            "laps": [
+                "driver_number",
+                "lap_number",
+                "lap_duration",
+                "duration_sector_1",
+                "duration_sector_2",
+                "duration_sector_3",
+            ],
+            "session_result": ["driver_number", "position", "dnf"],
+            "weather": ["air_temperature", "track_temperature", "humidity"],
+            "position": ["driver_number", "position"],
+            "intervals": ["driver_number", "interval", "gap_to_leader"],
+            "stints": ["driver_number", "stint_number", "compound"],
+            "pit": ["driver_number", "lap_number", "pit_duration"],
+        }
+    )
+    validation_missing_value_thresholds: dict[str, float] = Field(
+        default_factory=lambda: {
+            "laps": 0.05,
+            "session_result": 0.0,
+            "weather": 0.5,
+            "position": 0.05,
+            "intervals": 0.05,
+            "stints": 0.1,
+            "pit": 0.1,
+        }
+    )
+    validation_temporal: dict[str, float] = Field(
+        default_factory=lambda: {
+            "max_lap_time_seconds": 300.0,
+            "min_lap_time_seconds": 40.0,
+            "max_sector_time_seconds": 120.0,
+            "min_sector_time_seconds": 10.0,
+        }
+    )
+    validation_session_order: list[str] = Field(
+        default_factory=lambda: [
+            "Practice 1",
+            "Practice 2",
+            "Practice 3",
+            "Sprint Qualifying",
+            "Sprint Shootout",
+            "Sprint",
+            "Qualifying",
+            "Race",
+        ]
+    )
 
 
 class MLSettings(BaseModel, frozen=True):
