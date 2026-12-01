@@ -51,7 +51,9 @@ class TestDriverFeaturesTemporalLeakage:
 
         def load_side_effect(source, endpoint, params, race_context, session_name):
             if endpoint == "session_info" and params.get("session") == "Race":
-                results_df = make_session_results_df(race_context.season, race_context.round, session_name="Race")
+                results_df = make_session_results_df(
+                    race_context.season, race_context.round, session_name="Race"
+                )
                 doc = MagicMock()
                 doc.payload = _make_session_info_payload(results_df)
                 return doc
@@ -80,7 +82,9 @@ class TestDriverFeaturesTemporalLeakage:
 
         def load_side_effect(source, endpoint, params, race_context, session_name):
             if endpoint == "session_info" and params.get("session") == "Race":
-                results_df = make_session_results_df(race_context.season, race_context.round, session_name="Race")
+                results_df = make_session_results_df(
+                    race_context.season, race_context.round, session_name="Race"
+                )
                 doc = MagicMock()
                 doc.payload = _make_session_info_payload(results_df)
                 return doc
@@ -122,7 +126,9 @@ class TestConstructorFeaturesTemporalLeakage:
 
         def load_side_effect(source, endpoint, params, race_context, session_name):
             if endpoint == "session_info" and params.get("session") == "Race":
-                results_df = make_session_results_df(race_context.season, race_context.round, session_name="Race")
+                results_df = make_session_results_df(
+                    race_context.season, race_context.round, session_name="Race"
+                )
                 doc = MagicMock()
                 doc.payload = _make_session_info_payload(results_df)
                 return doc
@@ -156,7 +162,9 @@ class TestCircuitFeaturesTemporalLeakage:
 
         def load_side_effect(source, endpoint, params, race_context, session_name):
             if endpoint == "session_info" and params.get("session") == "Race":
-                results_df = make_session_results_df(race_context.season, race_context.round, session_name="Race")
+                results_df = make_session_results_df(
+                    race_context.season, race_context.round, session_name="Race"
+                )
                 results_df["circuit"] = "Test Circuit"
                 doc = MagicMock()
                 doc.payload = _make_session_info_payload(results_df)
@@ -167,7 +175,9 @@ class TestCircuitFeaturesTemporalLeakage:
 
         engine = CircuitFeatureEngine(raw_store=raw_store, calendar=calendar)
         as_of = datetime(2023, 5, 1, 12, 0, tzinfo=UTC)
-        race_context = make_race_context(2023, 4, prediction_timestamp=as_of, circuit="Test Circuit")
+        race_context = make_race_context(
+            2023, 4, prediction_timestamp=as_of, circuit="Test Circuit"
+        )
         driver_to_team = {"VER": "Red Bull", "HAM": "Mercedes"}
 
         features, available_at = engine.compute(["VER", "HAM"], driver_to_team, race_context, as_of)
@@ -189,14 +199,24 @@ class TestWeekendFeaturesTemporalLeakage:
 
         def load_parquet_side_effect(source, endpoint, params, race_context, session_name):
             if endpoint == "laps":
-                df = make_laps_df(race_context.season, race_context.round, base_time=datetime(2023, 3, 4, 12, 0, tzinfo=UTC))
+                df = make_laps_df(
+                    race_context.season,
+                    race_context.round,
+                    base_time=datetime(2023, 3, 4, 12, 0, tzinfo=UTC),
+                )
                 return df
             return None
 
         def load_side_effect(source, endpoint, params, race_context, session_name):
-            if endpoint == "session_info" and params.get("session") in ("Qualifying", "Sprint", "Sprint Qualifying"):
+            if endpoint == "session_info" and params.get("session") in (
+                "Qualifying",
+                "Sprint",
+                "Sprint Qualifying",
+            ):
                 # Return qualifying results with grid positions
-                results_df = make_session_results_df(race_context.season, race_context.round, session_name=params.get("session"))
+                results_df = make_session_results_df(
+                    race_context.season, race_context.round, session_name=params.get("session")
+                )
                 results_df["GridPosition"] = results_df["Position"]
                 doc = MagicMock()
                 doc.payload = _make_session_info_payload(results_df)
@@ -211,7 +231,8 @@ class TestWeekendFeaturesTemporalLeakage:
         # Note: weekend_features uses event.end for all session end times and filters with POST_RACE state.
         # So prediction_timestamp must be after event.end to pass temporal filter.
         race_context = make_race_context(
-            2023, 1,
+            2023,
+            1,
             session_state=SessionState.PRE_RACE,
             prediction_timestamp=datetime(2023, 3, 6, 10, 0, tzinfo=UTC),  # After race end
         )
@@ -236,13 +257,23 @@ class TestWeekendFeaturesTemporalLeakage:
 
         def load_parquet_side_effect(source, endpoint, params, race_context, session_name):
             if endpoint == "laps":
-                df = make_laps_df(race_context.season, race_context.round, base_time=datetime(2023, 3, 4, 12, 0, tzinfo=UTC))
+                df = make_laps_df(
+                    race_context.season,
+                    race_context.round,
+                    base_time=datetime(2023, 3, 4, 12, 0, tzinfo=UTC),
+                )
                 return df
             return None
 
         def load_side_effect(source, endpoint, params, race_context, session_name):
-            if endpoint == "session_info" and params.get("session") in ("Qualifying", "Sprint", "Sprint Qualifying"):
-                results_df = make_session_results_df(race_context.season, race_context.round, session_name=params.get("session"))
+            if endpoint == "session_info" and params.get("session") in (
+                "Qualifying",
+                "Sprint",
+                "Sprint Qualifying",
+            ):
+                results_df = make_session_results_df(
+                    race_context.season, race_context.round, session_name=params.get("session")
+                )
                 results_df["GridPosition"] = results_df["Position"]
                 doc = MagicMock()
                 doc.payload = _make_session_info_payload(results_df)
@@ -254,7 +285,8 @@ class TestWeekendFeaturesTemporalLeakage:
 
         engine = WeekendFeatureEngine(raw_store=raw_store, calendar=calendar)
         race_context = make_race_context(
-            2023, 1,
+            2023,
+            1,
             session_state=SessionState.POST_RACE,
             prediction_timestamp=datetime(2023, 3, 5, 19, 0, tzinfo=UTC),
         )
@@ -281,7 +313,9 @@ class TestRecentFormTemporalLeakage:
 
         def load_side_effect(source, endpoint, params, race_context, session_name):
             if endpoint == "session_info" and params.get("session") == "Race":
-                results_df = make_session_results_df(race_context.season, race_context.round, session_name="Race")
+                results_df = make_session_results_df(
+                    race_context.season, race_context.round, session_name="Race"
+                )
                 doc = MagicMock()
                 doc.payload = _make_session_info_payload(results_df)
                 return doc
@@ -321,7 +355,8 @@ class TestWeatherFeaturesTemporalLeakage:
         engine = WeatherFeatureEngine(weather_client=weather_client, raw_store=raw_store)
 
         race_context = make_race_context(
-            2024, 1,
+            2024,
+            1,
             session_state=SessionState.PRE_RACE,
             prediction_timestamp=datetime(2024, 3, 1, 12, 0, tzinfo=UTC),
         )
@@ -344,7 +379,8 @@ class TestWeatherFeaturesTemporalLeakage:
         engine = WeatherFeatureEngine(weather_client=weather_client, raw_store=raw_store)
 
         race_context = make_race_context(
-            2023, 1,
+            2023,
+            1,
             session_state=SessionState.POST_RACE,
             prediction_timestamp=datetime(2023, 3, 5, 19, 0, tzinfo=UTC),
         )
@@ -369,7 +405,10 @@ class TestFilterHistoricalDataCore:
         )
         race_ctx = make_race_context(2024, 18, prediction_timestamp=pred_ts)
         filtered = filter_historical_data(
-            df, prediction_timestamp=pred_ts, race_context=race_ctx, session_state=SessionState.PRE_RACE
+            df,
+            prediction_timestamp=pred_ts,
+            race_context=race_ctx,
+            session_state=SessionState.PRE_RACE,
         )
         assert len(filtered) == 1
         assert filtered.iloc[0]["lap_start_time"] == datetime(2024, 9, 21, 11, 0, tzinfo=UTC)
@@ -386,7 +425,10 @@ class TestFilterHistoricalDataCore:
         )
         race_ctx = make_race_context(2024, 18, prediction_timestamp=pred_ts)
         filtered = filter_historical_data(
-            df, prediction_timestamp=pred_ts, race_context=race_ctx, session_state=SessionState.PRE_RACE
+            df,
+            prediction_timestamp=pred_ts,
+            race_context=race_ctx,
+            session_state=SessionState.PRE_RACE,
         )
         assert len(filtered) == 1
         assert filtered.iloc[0]["lap_start_time"] == datetime(2024, 9, 21, 11, 54, tzinfo=UTC)

@@ -81,7 +81,7 @@ class DatasetBuilder:
 
         Returns:
             DataFrame concaténé de toutes les lignes (pour validation/tests)
-"""
+        """
         if not self._feature_registry.validate_compatible_with_dataset(
             feature_version, dataset_version, self._dataset_registry
         ):
@@ -91,21 +91,25 @@ class DatasetBuilder:
             )
 
         if not self._dataset_registry.get(dataset_version):
-            self._dataset_registry.register(DatasetVersionMetadata(
-                version=dataset_version,
-                path=str(output_dir),
-                created_at=datetime.now(UTC),
-                created_by=getpass.getuser(),
-                description="Auto-registered during build",
-            ))
+            self._dataset_registry.register(
+                DatasetVersionMetadata(
+                    version=dataset_version,
+                    path=str(output_dir),
+                    created_at=datetime.now(UTC),
+                    created_by=getpass.getuser(),
+                    description="Auto-registered during build",
+                )
+            )
 
         if not self._feature_registry.get(feature_version):
-            self._feature_registry.register(FeatureVersionMetadata(
-                version=feature_version,
-                created_at=datetime.now(UTC),
-                created_by=getpass.getuser(),
-                description="Auto-registered during build",
-            ))
+            self._feature_registry.register(
+                FeatureVersionMetadata(
+                    version=feature_version,
+                    created_at=datetime.now(UTC),
+                    created_by=getpass.getuser(),
+                    description="Auto-registered during build",
+                )
+            )
 
         output_dir = output_dir or Path(self._settings.processed_dir) / f"dataset_{dataset_version}"
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -157,21 +161,25 @@ class DatasetBuilder:
             )
 
         if not self._dataset_registry.get(dataset_version):
-            self._dataset_registry.register(DatasetVersionMetadata(
-                version=dataset_version,
-                path=str(output_dir),
-                created_at=datetime.now(UTC),
-                created_by=getpass.getuser(),
-                description="Auto-registered during build",
-            ))
+            self._dataset_registry.register(
+                DatasetVersionMetadata(
+                    version=dataset_version,
+                    path=str(output_dir),
+                    created_at=datetime.now(UTC),
+                    created_by=getpass.getuser(),
+                    description="Auto-registered during build",
+                )
+            )
 
         if not self._feature_registry.get(feature_version):
-            self._feature_registry.register(FeatureVersionMetadata(
-                version=feature_version,
-                created_at=datetime.now(UTC),
-                created_by=getpass.getuser(),
-                description="Auto-registered during build",
-            ))
+            self._feature_registry.register(
+                FeatureVersionMetadata(
+                    version=feature_version,
+                    created_at=datetime.now(UTC),
+                    created_by=getpass.getuser(),
+                    description="Auto-registered during build",
+                )
+            )
 
         output_dir = output_dir or Path(self._settings.processed_dir) / f"dataset_{dataset_version}"
 
@@ -246,21 +254,25 @@ class DatasetBuilder:
         self._logger.info("dataset.build.inference.start", **race_context.to_log_dict())
 
         if not self._dataset_registry.get(dataset_version):
-            self._dataset_registry.register(DatasetVersionMetadata(
-                version=dataset_version,
-                path=str(output_path),
-                created_at=datetime.now(UTC),
-                created_by=getpass.getuser(),
-                description="Auto-registered during build",
-            ))
+            self._dataset_registry.register(
+                DatasetVersionMetadata(
+                    version=dataset_version,
+                    path=str(output_path),
+                    created_at=datetime.now(UTC),
+                    created_by=getpass.getuser(),
+                    description="Auto-registered during build",
+                )
+            )
 
         if not self._feature_registry.get(feature_version):
-            self._feature_registry.register(FeatureVersionMetadata(
-                version=feature_version,
-                created_at=datetime.now(UTC),
-                created_by=getpass.getuser(),
-                description="Auto-registered during build",
-            ))
+            self._feature_registry.register(
+                FeatureVersionMetadata(
+                    version=feature_version,
+                    created_at=datetime.now(UTC),
+                    created_by=getpass.getuser(),
+                    description="Auto-registered during build",
+                )
+            )
 
         rows = self._build_rows_for_race(
             race_context=race_context,

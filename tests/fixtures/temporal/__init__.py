@@ -32,6 +32,7 @@ def make_race_context(
         all_sessions = ["FP1", "FP2", "FP3", "Qualifying", "Sprint Qualifying", "Sprint", "RACE"]
 
     from f1_predict.dataset.temporal import get_available_sessions_for_state
+
     available = get_available_sessions_for_state(all_sessions, session_state, has_sprint)
     completed = available  # For test purposes, completed = available
 
@@ -116,7 +117,13 @@ def make_session_results_df(
             {"code": "HAM", "number": 44, "position": 2, "status": "Finished", "team": "Mercedes"},
             {"code": "LEC", "number": 16, "position": 3, "status": "Finished", "team": "Ferrari"},
             {"code": "NOR", "number": 4, "position": 4, "status": "Finished", "team": "McLaren"},
-            {"code": "ALO", "number": 14, "position": 5, "status": "Finished", "team": "Aston Martin"},
+            {
+                "code": "ALO",
+                "number": 14,
+                "position": 5,
+                "status": "Finished",
+                "team": "Aston Martin",
+            },
         ]
 
     rows = []
@@ -184,7 +191,9 @@ def make_mock_raw_store(
     if laps_data is None:
         laps_data = {}
 
-    def load(source: str, endpoint: str, params: dict, race_context: RaceContext, session_name: str):
+    def load(
+        source: str, endpoint: str, params: dict, race_context: RaceContext, session_name: str
+    ):
         key = (race_context.season, race_context.round, session_name)
         if key in session_results:
             doc = MagicMock()

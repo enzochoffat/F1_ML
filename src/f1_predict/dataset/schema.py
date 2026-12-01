@@ -320,6 +320,7 @@ DATASET_COLUMNS_BY_VERSION: dict[str, list[str]] = {
     "dataset_v1": [f.name for f in MAIN_DATASET_ARROW_SCHEMA],
 }
 
+
 def row_to_arrow_dict(row: MainDatasetRow) -> dict:
     d = row.model_dump()
     # S'assurer que les listes sont des list Python (pas tuple)

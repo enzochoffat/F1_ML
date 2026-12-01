@@ -161,6 +161,7 @@ def read_full_dataset(
 
     return pd.concat(parts, ignore_index=True)
 
+
 def read_version_metadata(partition_dir: Path) -> DatasetVersionMetadata | None:
     """Résout la version depuis le chemin et lit les métadonnées du registre."""
     try:

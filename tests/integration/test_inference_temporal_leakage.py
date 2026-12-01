@@ -34,9 +34,27 @@ class TestInferenceTemporalLeakage:
             if endpoint == "drivers" and params.get("session") == "FP1":
                 doc = MagicMock()
                 doc.payload = [
-                    {"driver_number": 1, "broadcast_name": "VERSTAPPEN", "abbreviation": "VER", "name_acronym": "VER", "team_name": "Red Bull"},
-                    {"driver_number": 44, "broadcast_name": "HAMILTON", "abbreviation": "HAM", "name_acronym": "HAM", "team_name": "Mercedes"},
-                    {"driver_number": 16, "broadcast_name": "LECLERC", "abbreviation": "LEC", "name_acronym": "LEC", "team_name": "Ferrari"},
+                    {
+                        "driver_number": 1,
+                        "broadcast_name": "VERSTAPPEN",
+                        "abbreviation": "VER",
+                        "name_acronym": "VER",
+                        "team_name": "Red Bull",
+                    },
+                    {
+                        "driver_number": 44,
+                        "broadcast_name": "HAMILTON",
+                        "abbreviation": "HAM",
+                        "name_acronym": "HAM",
+                        "team_name": "Mercedes",
+                    },
+                    {
+                        "driver_number": 16,
+                        "broadcast_name": "LECLERC",
+                        "abbreviation": "LEC",
+                        "name_acronym": "LEC",
+                        "team_name": "Ferrari",
+                    },
                 ]
                 return doc
             return None
@@ -202,7 +220,8 @@ class TestInferenceTemporalLeakage:
     def test_inference_no_target_leakage(self, mock_builder):
         """build_inference pour prochain GP → targets tous None."""
         race_context = make_race_context(
-            2024, 1,
+            2024,
+            1,
             session_state=SessionState.PRE_WEEKEND,
             prediction_timestamp=datetime(2024, 3, 1, 12, 0, tzinfo=UTC),
         )
@@ -224,7 +243,8 @@ class TestInferenceTemporalLeakage:
         # PRE_RACE: Qualifying done (Saturday 16:00), Race Sunday
         # prediction_timestamp = Sunday morning (after quali, before race)
         race_context = make_race_context(
-            2024, 1,
+            2024,
+            1,
             session_state=SessionState.PRE_RACE,
             prediction_timestamp=datetime(2024, 3, 3, 10, 0, tzinfo=UTC),  # Sunday 10:00
         )
@@ -243,7 +263,8 @@ class TestInferenceTemporalLeakage:
         """Tous *_available_at < prediction_timestamp."""
         # Use Sunday morning for PRE_RACE (after quali Saturday, before race Sunday)
         race_context = make_race_context(
-            2024, 1,
+            2024,
+            1,
             session_state=SessionState.PRE_RACE,
             prediction_timestamp=datetime(2024, 3, 3, 10, 0, tzinfo=UTC),
         )
@@ -268,7 +289,8 @@ class TestInferenceTemporalLeakage:
     def test_inference_driver_features_use_historical_only(self, mock_builder):
         """Features driver basées sur saisons passées uniquement."""
         race_context = make_race_context(
-            2024, 1,
+            2024,
+            1,
             session_state=SessionState.PRE_WEEKEND,
             prediction_timestamp=datetime(2024, 3, 1, 12, 0, tzinfo=UTC),
         )
@@ -286,18 +308,54 @@ class TestInferenceTemporalLeakage:
         # Each state needs a prediction_timestamp appropriate for that session
         test_cases = [
             # (state, prediction_timestamp, expected_available, expected_unavailable)
-            (SessionState.PRE_WEEKEND, datetime(2024, 3, 1, 10, 0, tzinfo=UTC), [], ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"]),
-            (SessionState.FP1, datetime(2024, 3, 1, 14, 0, tzinfo=UTC), ["FP1"], ["FP2", "FP3", "QUALIFYING", "RACE"]),
-            (SessionState.FP2, datetime(2024, 3, 1, 17, 0, tzinfo=UTC), ["FP1", "FP2"], ["FP3", "QUALIFYING", "RACE"]),
-            (SessionState.FP3, datetime(2024, 3, 2, 10, 0, tzinfo=UTC), ["FP1", "FP2", "FP3"], ["QUALIFYING", "RACE"]),
-            (SessionState.QUALIFYING, datetime(2024, 3, 2, 17, 0, tzinfo=UTC), ["FP1", "FP2", "FP3", "QUALIFYING"], ["RACE"]),
-            (SessionState.PRE_RACE, datetime(2024, 3, 3, 10, 0, tzinfo=UTC), ["FP1", "FP2", "FP3", "QUALIFYING"], ["RACE"]),
-            (SessionState.POST_RACE, datetime(2024, 3, 3, 20, 0, tzinfo=UTC), ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"], []),
+            (
+                SessionState.PRE_WEEKEND,
+                datetime(2024, 3, 1, 10, 0, tzinfo=UTC),
+                [],
+                ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"],
+            ),
+            (
+                SessionState.FP1,
+                datetime(2024, 3, 1, 14, 0, tzinfo=UTC),
+                ["FP1"],
+                ["FP2", "FP3", "QUALIFYING", "RACE"],
+            ),
+            (
+                SessionState.FP2,
+                datetime(2024, 3, 1, 17, 0, tzinfo=UTC),
+                ["FP1", "FP2"],
+                ["FP3", "QUALIFYING", "RACE"],
+            ),
+            (
+                SessionState.FP3,
+                datetime(2024, 3, 2, 10, 0, tzinfo=UTC),
+                ["FP1", "FP2", "FP3"],
+                ["QUALIFYING", "RACE"],
+            ),
+            (
+                SessionState.QUALIFYING,
+                datetime(2024, 3, 2, 17, 0, tzinfo=UTC),
+                ["FP1", "FP2", "FP3", "QUALIFYING"],
+                ["RACE"],
+            ),
+            (
+                SessionState.PRE_RACE,
+                datetime(2024, 3, 3, 10, 0, tzinfo=UTC),
+                ["FP1", "FP2", "FP3", "QUALIFYING"],
+                ["RACE"],
+            ),
+            (
+                SessionState.POST_RACE,
+                datetime(2024, 3, 3, 20, 0, tzinfo=UTC),
+                ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"],
+                [],
+            ),
         ]
 
         for state, pred_ts, expected_available, expected_unavailable in test_cases:
             race_context = make_race_context(
-                2024, 1,
+                2024,
+                1,
                 session_state=state,
                 prediction_timestamp=pred_ts,
             )
@@ -306,13 +364,25 @@ class TestInferenceTemporalLeakage:
 
             for row in rows:
                 for session in expected_available:
-                    avail_key = f"{session.lower()}_available" if session != "QUALIFYING" else "quali_available"
+                    avail_key = (
+                        f"{session.lower()}_available"
+                        if session != "QUALIFYING"
+                        else "quali_available"
+                    )
                     if session == "RACE":
                         continue
-                    assert getattr(row, avail_key) is True, f"{avail_key} devrait être True pour {state}"
+                    assert (
+                        getattr(row, avail_key) is True
+                    ), f"{avail_key} devrait être True pour {state}"
 
                 for session in expected_unavailable:
                     if session == "RACE":
                         continue
-                    avail_key = f"{session.lower()}_available" if session != "QUALIFYING" else "quali_available"
-                    assert getattr(row, avail_key) is False, f"{avail_key} devrait être False pour {state}"
+                    avail_key = (
+                        f"{session.lower()}_available"
+                        if session != "QUALIFYING"
+                        else "quali_available"
+                    )
+                    assert (
+                        getattr(row, avail_key) is False
+                    ), f"{avail_key} devrait être False pour {state}"

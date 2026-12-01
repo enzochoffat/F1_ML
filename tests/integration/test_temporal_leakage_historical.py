@@ -49,7 +49,10 @@ class TestTemporalLeakageHistorical:
             }
         )
         filtered = filter_historical_data(
-            df, prediction_timestamp=pred_ts, race_context=race_context_post_race, session_state=SessionState.POST_RACE
+            df,
+            prediction_timestamp=pred_ts,
+            race_context=race_context_post_race,
+            session_state=SessionState.POST_RACE,
         )
         assert len(filtered) == 1
         assert filtered.iloc[0]["lap_start_time"] == datetime(2023, 3, 5, 17, 0, tzinfo=UTC)
@@ -64,11 +67,16 @@ class TestTemporalLeakageHistorical:
                 session_state=SessionState.POST_RACE,
             )
 
-    def test_filter_historical_data_keeps_all_when_no_timestamp_column(self, race_context_post_race):
+    def test_filter_historical_data_keeps_all_when_no_timestamp_column(
+        self, race_context_post_race
+    ):
         df = pd.DataFrame({"value": [1, 2, 3]})
         pred_ts = datetime(2023, 3, 5, 18, 0, tzinfo=UTC)
         filtered = filter_historical_data(
-            df, prediction_timestamp=pred_ts, race_context=race_context_post_race, session_state=SessionState.POST_RACE
+            df,
+            prediction_timestamp=pred_ts,
+            race_context=race_context_post_race,
+            session_state=SessionState.POST_RACE,
         )
         assert len(filtered) == 3
 
@@ -83,7 +91,10 @@ class TestTemporalLeakageHistorical:
             }
         )
         filtered = filter_historical_data(
-            df, prediction_timestamp=pred_ts, race_context=race_context_post_race, session_state=SessionState.POST_RACE
+            df,
+            prediction_timestamp=pred_ts,
+            race_context=race_context_post_race,
+            session_state=SessionState.POST_RACE,
         )
         assert len(filtered) == 1
         assert filtered.iloc[0]["lap_start_time"] == datetime(2023, 3, 5, 17, 54, tzinfo=UTC)
@@ -99,29 +110,43 @@ class TestTemporalLeakageHistorical:
 
     def test_get_available_sessions_for_state_fp2_includes_fp1(self):
         all_sessions = ["FP1", "FP2", "QUALIFYING", "RACE"]
-        assert get_available_sessions_for_state(all_sessions, SessionState.FP2, False) == ["FP1", "FP2"]
+        assert get_available_sessions_for_state(all_sessions, SessionState.FP2, False) == [
+            "FP1",
+            "FP2",
+        ]
 
     def test_get_available_sessions_for_state_fp3_includes_all_practice(self):
         all_sessions = ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"]
         assert get_available_sessions_for_state(all_sessions, SessionState.FP3, False) == [
-            "FP1", "FP2", "FP3"
+            "FP1",
+            "FP2",
+            "FP3",
         ]
 
     def test_get_available_sessions_for_state_qualifying_includes_practice(self):
         all_sessions = ["FP1", "FP2", "FP3", "Qualifying", "RACE"]
         assert get_available_sessions_for_state(all_sessions, SessionState.QUALIFYING, False) == [
-            "FP1", "FP2", "FP3", "Qualifying"
+            "FP1",
+            "FP2",
+            "FP3",
+            "Qualifying",
         ]
 
     def test_get_available_sessions_for_state_pre_race_includes_practice_quali(self):
         all_sessions = ["FP1", "FP2", "FP3", "Qualifying", "RACE"]
         assert get_available_sessions_for_state(all_sessions, SessionState.PRE_RACE, False) == [
-            "FP1", "FP2", "FP3", "Qualifying"
+            "FP1",
+            "FP2",
+            "FP3",
+            "Qualifying",
         ]
 
     def test_get_available_sessions_for_state_post_race_all_sessions(self):
         all_sessions = ["FP1", "FP2", "FP3", "QUALIFYING", "RACE"]
-        assert get_available_sessions_for_state(all_sessions, SessionState.POST_RACE, False) == all_sessions
+        assert (
+            get_available_sessions_for_state(all_sessions, SessionState.POST_RACE, False)
+            == all_sessions
+        )
 
     def test_get_available_sessions_for_state_sprint_weekend_includes_sprint(self):
         sessions = ["FP1", "Sprint Qualifying", "Sprint", "Qualifying", "RACE"]

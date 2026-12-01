@@ -110,16 +110,10 @@ def version_main(args: list[str]) -> int:
     create_p.add_argument(
         "--type", choices=["dataset", "feature"], default="dataset", help="Registry type"
     )
-    create_p.add_argument(
-        "version", help="Version identifier (e.g., dataset_v2, feature_v2)"
-    )
+    create_p.add_argument("version", help="Version identifier (e.g., dataset_v2, feature_v2)")
     create_p.add_argument("--description", required=True, help="Description/changelog")
-    create_p.add_argument(
-        "--path", help="Path for dataset version (required for dataset)"
-    )
-    create_p.add_argument(
-        "--requires-cols", help="Comma-separated required columns (for feature)"
-    )
+    create_p.add_argument("--path", help="Path for dataset version (required for dataset)")
+    create_p.add_argument("--requires-cols", help="Comma-separated required columns (for feature)")
 
     # describe
     describe_p = subparsers.add_parser("describe", help="Show version details")
@@ -181,9 +175,7 @@ def version_main(args: list[str]) -> int:
             )
         else:
             requires = (
-                [c.strip() for c in parsed.requires_cols.split(",")]
-                if parsed.requires_cols
-                else []
+                [c.strip() for c in parsed.requires_cols.split(",")] if parsed.requires_cols else []
             )
             meta = FeatureVersionMetadata(  # type: ignore[assignment]
                 version=parsed.version,
@@ -355,7 +347,9 @@ def main() -> int:
                 return 0
             for item in items:
                 status = getattr(item, "status", "available")
-                print(f"{item.version}\t{status}\t{item.created_at.isoformat()}\t{item.description}")
+                print(
+                    f"{item.version}\t{status}\t{item.created_at.isoformat()}\t{item.description}"
+                )
             return 0
 
         if version_parsed.action == "latest":
@@ -421,4 +415,3 @@ def main_predict_next_race() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-

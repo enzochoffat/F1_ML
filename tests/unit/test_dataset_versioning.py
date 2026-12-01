@@ -57,10 +57,15 @@ def test_dataset_registry_list():
     with tempfile.TemporaryDirectory() as tmp:
         reg = DatasetRegistry(Path(tmp) / "registry")
         reg.register(_valid_dataset_meta())
-        reg.register(DatasetVersionMetadata(
-            version="dataset_v2", path="p", created_at=datetime.now(UTC),
-            created_by="u", description="d2"
-        ))
+        reg.register(
+            DatasetVersionMetadata(
+                version="dataset_v2",
+                path="p",
+                created_at=datetime.now(UTC),
+                created_by="u",
+                description="d2",
+            )
+        )
         items = reg.list()
         assert len(items) == 2
         assert items[0].version == "dataset_v1"
@@ -72,8 +77,12 @@ def test_dataset_registry_list_with_status():
         reg = DatasetRegistry(Path(tmp) / "registry")
         reg.register(_valid_dataset_meta())
         meta2 = DatasetVersionMetadata(
-            version="dataset_v2", path="p", created_at=datetime.now(UTC),
-            created_by="u", description="d2", status="deprecated"
+            version="dataset_v2",
+            path="p",
+            created_at=datetime.now(UTC),
+            created_by="u",
+            description="d2",
+            status="deprecated",
         )
         reg.register(meta2)
         items = reg.list(status="available")
@@ -139,10 +148,11 @@ def test_feature_registry_list_and_latest():
     with tempfile.TemporaryDirectory() as tmp:
         reg = FeatureRegistry(Path(tmp) / "registry")
         reg.register(_valid_feature_meta())
-        reg.register(FeatureVersionMetadata(
-            version="feature_v2", created_at=datetime.now(UTC),
-            created_by="u", description="f2"
-        ))
+        reg.register(
+            FeatureVersionMetadata(
+                version="feature_v2", created_at=datetime.now(UTC), created_by="u", description="f2"
+            )
+        )
         items = reg.list()
         assert len(items) == 2
         latest = reg.latest()
@@ -174,4 +184,3 @@ def test_registry_persists_across_instances():
         got = reg2.get("dataset_v1")
         assert got is not None
         assert got.version == "dataset_v1"
-

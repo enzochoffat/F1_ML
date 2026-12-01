@@ -36,6 +36,7 @@ def _read_json(path: Path, default: dict[str, Any] | None = None) -> dict[str, A
 
 def _schema_fingerprint() -> str:
     import hashlib
+
     return hashlib.sha256(str(MAIN_DATASET_ARROW_SCHEMA).encode()).hexdigest()[:16]
 
 
@@ -191,4 +192,3 @@ class FeatureRegistry:
             return True
         # TODO: Check if dataset actually has the required columns
         return True
-

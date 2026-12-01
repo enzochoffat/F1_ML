@@ -701,12 +701,15 @@ class TestValidateTemporalCoherence:
         )
 
         issues = validate_temporal_coherence(
-            sessions, laps, positions, None, None, None, None, None,
-            as_of=as_of, config=config
+            sessions, laps, positions, None, None, None, None, None, as_of=as_of, config=config
         )
 
-        temporal_errors = [i for i in issues if i.category.value == "temporal" and i.severity.value == "error"]
-        assert len(temporal_errors) == 0, f"Erreurs temporelles: {[i.message for i in temporal_errors]}"
+        temporal_errors = [
+            i for i in issues if i.category.value == "temporal" and i.severity.value == "error"
+        ]
+        assert (
+            len(temporal_errors) == 0
+        ), f"Erreurs temporelles: {[i.message for i in temporal_errors]}"
 
 
 # ---------------------------------------------------------------------------
