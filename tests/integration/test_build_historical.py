@@ -401,8 +401,8 @@ class TestBuildHistorical:
         output_dir = tmp_path / "dataset_v1"
         df = builder.build_historical(
             seasons=[2023],
-            dataset_version="v1",
-            feature_version="v1",
+            dataset_version="dataset_v1",
+            feature_version="feature_v1",
             output_dir=output_dir,
         )
 
@@ -433,8 +433,8 @@ class TestBuildHistorical:
                 import json
 
                 meta = json.loads(meta_path.read_text())
-                assert meta["dataset_version"] == "v1"
-                assert meta["feature_version"] == "v1"
+                assert meta["dataset_version"] == "dataset_v1"
+                assert meta["feature_version"] == "feature_v1"
                 assert "checksum_sha256" in meta
                 assert meta["n_rows"] == 2
                 assert "schema_version" in meta
@@ -469,8 +469,8 @@ class TestBuildHistorical:
 
         df = builder.build_historical_incremental(
             seasons=[2023],
-            dataset_version="v1",
-            feature_version="v1",
+            dataset_version="dataset_v1",
+            feature_version="feature_v1",
             output_dir=output_dir,
         )
 
@@ -515,8 +515,8 @@ class TestBuildHistorical:
             mock_resolve.return_value = race_ctx
 
             rows = builder.build_inference_next_race(
-                dataset_version="v1",
-                feature_version="v1",
+                dataset_version="dataset_v1",
+                feature_version="feature_v1",
             )
 
             assert rows is not None

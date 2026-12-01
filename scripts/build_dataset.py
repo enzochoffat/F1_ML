@@ -49,7 +49,7 @@ def main() -> int:
     data_settings = settings.data
 
     # Calendar provider (static + cache + fastf1 fallback)
-    static_provider = StaticCalendarProvider(data_settings.raw_dir / "calendar")
+    StaticCalendarProvider(data_settings.raw_dir / "calendar")
     fastf1_provider = FastF1CalendarProvider(
         cache_dir=Path(data_settings.cache_dir),
         cache_enabled=data_settings.fastf1_cache_enabled,

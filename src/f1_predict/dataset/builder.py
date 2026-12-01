@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import getpass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -18,6 +19,12 @@ from f1_predict.dataset.schema import (
     DATASET_VERSION,
     FEATURE_VERSION,
     MainDatasetRow,
+)
+from f1_predict.dataset.versioning import (
+    DatasetRegistry,
+    DatasetVersionMetadata,
+    FeatureRegistry,
+    FeatureVersionMetadata,
 )
 from f1_predict.domain.race import RaceContext
 from f1_predict.domain.session import SessionState
@@ -42,6 +49,8 @@ class DatasetBuilder:
         feature_pipeline: FeaturePipeline,
         raw_store: RawDataRepository,
         settings: DataSettings | None = None,
+        dataset_registry: DatasetRegistry | None = None,
+        feature_registry: FeatureRegistry | None = None,
     ) -> None:
         self._calendar = calendar
         self._fastf1 = fastf1_client
@@ -53,6 +62,8 @@ class DatasetBuilder:
         self._logger = LOGGER
         self._fastf1_sessions_used: set[str] = set()
         self._openf1_sessions_used: set[str] = set()
+        self._dataset_registry = dataset_registry or DatasetRegistry()
+        self._feature_registry = feature_registry or FeatureRegistry()
 
     # ------------------------------------------------------------------
     # Construction dataset historique (DS-003)
@@ -70,7 +81,32 @@ class DatasetBuilder:
 
         Returns:
             DataFrame concaténé de toutes les lignes (pour validation/tests)
-        """
+"""
+        if not self._feature_registry.validate_compatible_with_dataset(
+            feature_version, dataset_version, self._dataset_registry
+        ):
+            raise ValueError(
+                "feature_version "
+                f"{feature_version} incompatible avec dataset_version {dataset_version}"
+            )
+
+        if not self._dataset_registry.get(dataset_version):
+            self._dataset_registry.register(DatasetVersionMetadata(
+                version=dataset_version,
+                path=str(output_dir),
+                created_at=datetime.now(UTC),
+                created_by=getpass.getuser(),
+                description="Auto-registered during build",
+            ))
+
+        if not self._feature_registry.get(feature_version):
+            self._feature_registry.register(FeatureVersionMetadata(
+                version=feature_version,
+                created_at=datetime.now(UTC),
+                created_by=getpass.getuser(),
+                description="Auto-registered during build",
+            ))
+
         output_dir = output_dir or Path(self._settings.processed_dir) / f"dataset_{dataset_version}"
         output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -112,6 +148,31 @@ class DatasetBuilder:
         output_dir: Path | None = None,
     ) -> pd.DataFrame:
         """Ne traite que les (season, round) sans partition existante."""
+        if not self._feature_registry.validate_compatible_with_dataset(
+            feature_version, dataset_version, self._dataset_registry
+        ):
+            raise ValueError(
+                "feature_version "
+                f"{feature_version} incompatible avec dataset_version {dataset_version}"
+            )
+
+        if not self._dataset_registry.get(dataset_version):
+            self._dataset_registry.register(DatasetVersionMetadata(
+                version=dataset_version,
+                path=str(output_dir),
+                created_at=datetime.now(UTC),
+                created_by=getpass.getuser(),
+                description="Auto-registered during build",
+            ))
+
+        if not self._feature_registry.get(feature_version):
+            self._feature_registry.register(FeatureVersionMetadata(
+                version=feature_version,
+                created_at=datetime.now(UTC),
+                created_by=getpass.getuser(),
+                description="Auto-registered during build",
+            ))
+
         output_dir = output_dir or Path(self._settings.processed_dir) / f"dataset_{dataset_version}"
 
         # 1. Lister partitions existantes
@@ -174,7 +235,32 @@ class DatasetBuilder:
         Construit les lignes pour le prochain GP (inférence temps réel).
         Retourne une liste (un par pilote).
         """
+        if not self._feature_registry.validate_compatible_with_dataset(
+            feature_version, dataset_version, self._dataset_registry
+        ):
+            raise ValueError(
+                "feature_version "
+                f"{feature_version} incompatible avec dataset_version {dataset_version}"
+            )
+
         self._logger.info("dataset.build.inference.start", **race_context.to_log_dict())
+
+        if not self._dataset_registry.get(dataset_version):
+            self._dataset_registry.register(DatasetVersionMetadata(
+                version=dataset_version,
+                path=str(output_path),
+                created_at=datetime.now(UTC),
+                created_by=getpass.getuser(),
+                description="Auto-registered during build",
+            ))
+
+        if not self._feature_registry.get(feature_version):
+            self._feature_registry.register(FeatureVersionMetadata(
+                version=feature_version,
+                created_at=datetime.now(UTC),
+                created_by=getpass.getuser(),
+                description="Auto-registered during build",
+            ))
 
         rows = self._build_rows_for_race(
             race_context=race_context,

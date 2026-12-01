@@ -628,6 +628,86 @@ class TestValidateTemporalCoherence:
         assert len(issues) == 1
         assert "lap_start > lap_end" in issues[0].message
 
+    def test_dataset_row_temporal_coherence(self) -> None:
+        """Valider un MainDatasetRow complet : tous timestamps cohérents, pas de future data."""
+        from datetime import timedelta
+
+        from f1_predict.data.openf1_schemas import (
+            OpenF1Lap,
+            OpenF1Position,
+            OpenF1Session,
+        )
+        from f1_predict.data.validators import ValidationConfig, validate_temporal_coherence
+        from tests.unit.test_validators import make_data
+
+        as_of = datetime.now(UTC)
+
+        session = OpenF1Session(
+            session_key=9999,
+            meeting_key=1234,
+            session_name="Race",
+            session_type="Race",
+            date_start=(as_of - timedelta(days=1)).isoformat(),
+            date_end=(as_of - timedelta(hours=2)).isoformat(),
+            gmt_offset="0",
+            location="Test",
+            country_name="Test",
+            circuit_short_name="Test",
+            year=2024,
+        )
+        sessions = make_data(OpenF1Session, [session], "sessions")
+
+        lap = OpenF1Lap(
+            session_key=9999,
+            driver_number=1,
+            lap_number=1,
+            lap_duration=90000,
+            date_start=(as_of - timedelta(hours=3)).isoformat(),
+            is_pit_out_lap=False,
+            lap_time=90000,
+            sector_1=25000,
+            sector_2=30000,
+            sector_3=35000,
+            speed_trap=320,
+            compound="MEDIUM",
+            tyre_life=10,
+        )
+        laps = make_data(OpenF1Lap, [lap], "laps")
+
+        position = OpenF1Position(
+            session_key=9999,
+            driver_number=1,
+            position=1,
+            date=(as_of - timedelta(hours=2)).isoformat(),
+        )
+        positions = make_data(OpenF1Position, [position], "position")
+
+        config = ValidationConfig(
+            temporal={
+                "max_lap_time_seconds": 300.0,
+                "min_lap_time_seconds": 40.0,
+                "max_sector_time_seconds": 120.0,
+                "min_sector_time_seconds": 10.0,
+            },
+            missing_value_thresholds={
+                "laps": 0.05,
+                "session_result": 0.0,
+                "weather": 0.5,
+                "position": 0.05,
+                "intervals": 0.05,
+                "stints": 0.1,
+                "pit": 0.1,
+            },
+        )
+
+        issues = validate_temporal_coherence(
+            sessions, laps, positions, None, None, None, None, None,
+            as_of=as_of, config=config
+        )
+
+        temporal_errors = [i for i in issues if i.category.value == "temporal" and i.severity.value == "error"]
+        assert len(temporal_errors) == 0, f"Erreurs temporelles: {[i.message for i in temporal_errors]}"
+
 
 # ---------------------------------------------------------------------------
 # Tests for validate_driver_team_coherence

@@ -15,6 +15,7 @@ from f1_predict.dataset.schema import (
     MAIN_DATASET_ARROW_SCHEMA,
     MainDatasetRow,
 )
+from f1_predict.dataset.versioning import DatasetRegistry, DatasetVersionMetadata
 
 if TYPE_CHECKING:
     from f1_predict.dataset.schema import MainDatasetRow
@@ -159,3 +160,15 @@ def read_full_dataset(
         return pd.DataFrame()
 
     return pd.concat(parts, ignore_index=True)
+
+def read_version_metadata(partition_dir: Path) -> DatasetVersionMetadata | None:
+    """Résout la version depuis le chemin et lit les métadonnées du registre."""
+    try:
+        version_dir = partition_dir.parent.parent
+        version = version_dir.name
+        if version.startswith("dataset_"):
+            version = version.replace("dataset_", "dataset_")
+        registry = DatasetRegistry()
+        return registry.get(version)
+    except Exception:
+        return None

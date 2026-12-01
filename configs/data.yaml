@@ -67,3 +67,7 @@ dataset:
   missing_strategy:
     weekend_features: "null_with_available_flag"
     weather_features: "null"
+
+registry:
+  dir: "data/registry"
+  auto_register_on_build: true

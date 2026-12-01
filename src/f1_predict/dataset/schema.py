@@ -6,8 +6,8 @@ from typing import Literal
 import pyarrow as pa
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-DATASET_VERSION = "v1"
-FEATURE_VERSION = "v1"
+DATASET_VERSION = "dataset_v1"
+FEATURE_VERSION = "feature_v1"
 
 
 def bump_dataset_version(current: str) -> str:
@@ -316,6 +316,9 @@ MAIN_DATASET_ARROW_SCHEMA = pa.schema(
     },
 )
 
+DATASET_COLUMNS_BY_VERSION: dict[str, list[str]] = {
+    "dataset_v1": [f.name for f in MAIN_DATASET_ARROW_SCHEMA],
+}
 
 def row_to_arrow_dict(row: MainDatasetRow) -> dict:
     d = row.model_dump()

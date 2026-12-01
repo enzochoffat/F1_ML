@@ -13,6 +13,12 @@ from f1_predict.dataset.schema import (
     MainDatasetRow,
 )
 from f1_predict.dataset.temporal import filter_historical_data
+from f1_predict.dataset.versioning import (
+    DatasetRegistry,
+    DatasetVersionMetadata,
+    FeatureRegistry,
+    FeatureVersionMetadata,
+)
 
 __all__ = [
     "MainDatasetRow",
@@ -27,4 +33,8 @@ __all__ = [
     "join_weekend_features",
     "write_dataset_partition",
     "read_dataset_partition",
+    "DatasetRegistry",
+    "FeatureRegistry",
+    "DatasetVersionMetadata",
+    "FeatureVersionMetadata",
 ]
